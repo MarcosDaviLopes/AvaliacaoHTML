@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cronômetro JS</title>
+</head>
+
+<body>
+
+<h1>Cronômetro em JavaScript</h1>
+
+<script>
+
+let horas = 0;
+let minutos = 0;
+let segundos = 0;
+let milesimos = 0;
+
+let intervalo;
+let funcionando = false;
+let contadorMarcas = 1;
+
+//========================
+// Visor
+//========================
+
+let visor = document.createElement("h2");
+visor.style.fontSize = "40px";
+visor.style.fontFamily = "monospace";
+visor.innerHTML = "00:00:00:00";
+
+document.body.appendChild(visor);
+
+//========================
+// Botões
+//========================
+
+let btnIniciar = document.createElement("button");
+btnIniciar.innerHTML = "Iniciar";
+
+let btnParar = document.createElement("button");
+btnParar.innerHTML = "Parar";
+btnParar.disabled = true;
+
+let btnMarcar = document.createElement("button");
+btnMarcar.innerHTML = "Marcar";
+btnMarcar.disabled = true;
+
+let btnZerar = document.createElement("button");
+btnZerar.innerHTML = "Zerar";
+
+document.body.appendChild(btnIniciar);
+document.body.appendChild(btnParar);
+document.body.appendChild(btnMarcar);
+document.body.appendChild(btnZerar);
+
+//========================
+// Área das marcas
+//========================
+
+let titulo = document.createElement("h3");
+titulo.innerHTML = "Marcas";
+
+document.body.appendChild(titulo);
+
+let lista = document.createElement("ol");
+
+document.body.appendChild(lista);
+
+//========================
+// Atualizar
+//========================
+
+function atualizar(){
+    milesimos++;
+
+    if(milesimos==100){
+        milesimos=0;
+        segundos++;
+    }
+
+    if(segundos==60){
+        segundos=0;
+        minutos++;
+    }
+
+    if(minutos==60){
+        minutos=0;
+        horas++;
+    }
+    visor.innerHTML=
+    String(horas).padStart(2,"0")+":"+
+    String(minutos).padStart(2,"0")+":"+
+    String(segundos).padStart(2,"0")+":"+
+    String(milesimos).padStart(2,"0");
+
+}
+
+//========================
+// Iniciar
+//========================
+
+btnIniciar.addEventListener("click",function(){
+
+    if(funcionando)
+        return;
+
+    intervalo=setInterval(atualizar,10);
+
+    funcionando=true;
+
+    btnParar.disabled=false;
+    btnMarcar.disabled=false;
+    btnIniciar.disabled=true;
+
+});
+
+//========================
+// Parar / Continuar
+//========================
+
+btnParar.addEventListener("click",function(){
+
+    if(funcionando){
+        clearInterval(intervalo);
+        funcionando=false;
+        btnParar.innerHTML="Continuar";
+    }
+
+    else{
+        intervalo=setInterval(atualizar,10);
+        funcionando=true;
+        btnParar.innerHTML="Parar";
+    }
+
+});
+
+//========================
+// Marcar
+//========================
+
+btnMarcar.addEventListener("click",function(){
+    let item=document.createElement("li");
+    item.innerHTML= "Marca "+contadorMarcas+" - "+visor.innerHTML;
+    lista.appendChild(item);
+    contadorMarcas++;
+});
+
+//========================
+// Zerar
+//========================
+
+btnZerar.addEventListener("click",function(){
+
+    clearInterval(intervalo);
+    funcionando=false;
+    horas=0;
+    minutos=0;
+    segundos=0;
+    milesimos=0;
+
+    visor.innerHTML="00:00:00:00";
+
+    btnParar.innerHTML="Parar";
+
+    btnIniciar.disabled=false;
+    btnParar.disabled=true;
+    btnMarcar.disabled=true;
+
+    lista.innerHTML="";
+
+    contadorMarcas=1;
+});
+
+</script>
+
+</body>
+</html>

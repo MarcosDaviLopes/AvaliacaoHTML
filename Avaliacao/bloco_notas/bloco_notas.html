@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloco de Notas</title>
+</head>
+<body>
+
+    <h1>Bloco de Notas</h1>
+
+    <label for="texto">Digite sua anotação:</label>
+
+    <input type="text" id="texto">
+
+    <button id="salvar">Salvar</button>
+
+    <button id="limpar">Limpar Tudo</button>
+
+    <hr>
+
+    <h2>Anotações</h2>
+
+    <div id="notas"></div>
+
+<script>
+
+const input = document.getElementById("texto");
+const btnSalvar = document.getElementById("salvar");
+const btnLimpar = document.getElementById("limpar");
+const notasDiv = document.getElementById("notas");
+
+//===========================
+// Array de notas
+//===========================
+
+let notas = [];
+
+//===========================
+// Recupera LocalStorage
+//===========================
+
+if(localStorage.getItem("notas")){
+    const notasJson = localStorage.getItem("notas");
+    notas = JSON.parse(notasJson);
+}
+
+//===========================
+// Exibe notas
+//===========================
+
+function mostrarNotas(){
+    notasDiv.innerHTML = "";
+    notas.forEach((nota, indice)=>{
+        let p = document.createElement("p");
+        p.innerHTML = (indice + 1) + " - " + nota;
+        notasDiv.appendChild(p);
+    });
+}
+
+//===========================
+// Salvar
+//===========================
+
+btnSalvar.addEventListener("click",()=>{
+    const texto = input.value.trim();
+    if(texto==""){
+        alert("Digite uma anotação.");
+        return;
+    }
+
+    notas.push(texto);
+    const notasJson = JSON.stringify(notas);
+    localStorage.setItem("notas", notasJson);
+    input.value="";
+    mostrarNotas();
+});
+
+//===========================
+// Limpar Tudo
+//===========================
+
+btnLimpar.addEventListener("click",()=>{
+    if(confirm("Deseja apagar todas as anotações?")){
+        notas=[];
+        localStorage.removeItem("notas");
+        mostrarNotas();
+    }
+});
+
+//===========================
+mostrarNotas();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busca de Filmes AJAX</title>
+</head>
+<body>
+
+    <h1>Busca de Filmes</h1>
+
+    <label for="filme">Nome do Filme:</label>
+    <input type="text" id="filme">
+
+    <button id="buscar">Buscar</button>
+
+    <hr>
+
+    <div id="result"></div>
+
+    <script>
+
+        const botao = document.getElementById("buscar");
+        const input = document.getElementById("filme");
+        const resultado = document.getElementById("resultado");
+
+        const apiKey = "d88f8191"; // Sua chave
+
+        botao.addEventListener("click", buscarFilme);
+
+        function buscarFilme() {
+            resultado.innerHTML = "";
+            const nome = input.value.trim();
+
+            if (nome === "") {
+                alert("Digite o nome de um filme.");
+                return;
+            }
+
+            const url =
+                `https://www.omdbapi.com/?apikey=${apiKey}&s=${encodeURIComponent(nome)}`;
+
+            console.log(url);
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+
+                    console.log(data);
+                    // API inválida
+                    if (data.Error === "Invalid API key!") {
+                        resultado.innerHTML =
+                            "<h2>API Key inválida.</h2>";
+                        return;
+                    }
+
+                    // Limite diário
+                    if (data.Error === "Request limit reached!") {
+                        resultado.innerHTML =
+                            "<h2>Limite diário atingido.</h2>";
+                        return;
+                    }
+
+                    // Filme não encontrado
+                    if (data.Response === "False") {
+                        resultado.innerHTML =
+                            "<h2>" + data.Error + "</h2>";
+                        return;
+                    }
+
+                    data.Search.forEach(filme => {
+                        const card = document.createElement("div");
+
+                        card.style.border = "1px solid black";
+                        card.style.padding = "10px";
+                        card.style.marginBottom = "15px";
+                        card.style.width = "300px";
+
+                        const titulo = document.createElement("h2");
+                        titulo.textContent = filme.Title;
+
+                        const ano = document.createElement("p");
+                        ano.textContent = "Ano: " + filme.Year;
+
+                        const tipo = document.createElement("p");
+                        tipo.textContent = "Tipo: " + filme.Type;
+
+                        const img = document.createElement("img");
+
+                        if (filme.Poster != "N/A") {
+                            img.src = filme.Poster;
+                            img.width = 180;
+                        } else {
+                            img.alt = "Poster indisponível";
+                        }
+                        card.appendChild(titulo);
+                        card.appendChild(img);
+                        card.appendChild(ano);
+                        card.appendChild(tipo);
+                        resultado.appendChild(card);
+
+                    });
+
+                })
+
+                .catch(error => {
+                    console.error(error);
+                    resultado.innerHTML =
+                        "<h2>Erro ao conectar com a API.</h2>";
+                });
+        }
+    </script>
+</body>
+</html>
